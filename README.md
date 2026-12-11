@@ -1,19 +1,14 @@
+
 <div align="center">
-
-<img src="img/logo.jpg" alt="nativelayout" width="140">
-
-<h1>nativelayout</h1>
-
-<p><strong>Create native interfaces from HTML, in any language.</strong></p>
-
-<p><a href="https://getnativelayout.github.io/nativelayout/"><strong>Website</strong></a> &middot; <a href="SPEC.md">Specification</a> &middot; <a href="android/README.md">Android guide</a> &middot; <a href="https://github.com/getnativelayout/nativelayout/releases">Releases</a></p>
-
-<a href="https://jitpack.io/#getnativelayout/nativelayout"><img src="https://jitpack.io/v/getnativelayout/nativelayout.svg" alt="JitPack"></a>
-<a href="LICENSE"><img src="https://img.shields.io/badge/license-MPL%202.0-blue.svg" alt="License: MPL 2.0"></a>
-<a href="https://doi.org/10.5281/zenodo.23470439"><img src="https://zenodo.org/badge/DOI/10.5281/zenodo.23470439.svg" alt="DOI"></a>
-<br>
-<a href="https://discord.gg/638USuPnpk"><img src="https://img.shields.io/badge/-Join%20our%20Community%20on%20Discord-5865F2?logo=discord&logoColor=white&style=for-the-badge" alt="Join our Community on Discord"></a>
-
+  <img src="img/logo.jpg" alt="nativelayout" width="140">
+  <h1>nativelayout</h1>
+  <p><strong>Create native interfaces from HTML, in any language.</strong></p>
+  <p><a href="https://getnativelayout.github.io/nativelayout/"><strong>Website</strong></a> &middot; <a href="SPEC.md">Specification</a> &middot; <a href="android/README.md">Android guide</a> &middot; <a href="https://github.com/getnativelayout/nativelayout/releases">Releases</a></p>
+  <a href="https://jitpack.io/#getnativelayout/nativelayout"><img src="https://jitpack.io/v/getnativelayout/nativelayout.svg" alt="JitPack"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MPL%202.0-blue.svg" alt="License: MPL 2.0"></a>
+  <a href="https://doi.org/10.5281/zenodo.23470439"><img src="https://zenodo.org/badge/DOI/10.5281/zenodo.23470439.svg" alt="DOI"></a>
+  <br>
+  <a href="https://discord.gg/638USuPnpk"><img src="https://img.shields.io/badge/-Join%20our%20Community%20on%20Discord-5865F2?logo=discord&logoColor=white&style=for-the-badge" alt="Join our Community on Discord"></a>
 </div>
 
 <br>
@@ -24,62 +19,6 @@ A screen is written once, in a plain text file that looks like HTML. The same fi
 
 <p align="justify">
 The file describes the screen. The logic (state, taps) stays in your language, in a screen function.
-</p>
-
-## Article
-
-<p align="justify">
-The motivation, the proposal and the first results on long lists are described in the technical article:
-</p>
-
-> Rafael, A. C. (2026). *Describing Native Android Interfaces with HTML and CSS: A Proposal for Simplification*. Zenodo. [https://doi.org/10.5281/zenodo.23470439](https://doi.org/10.5281/zenodo.23470439)
-
-<p align="justify">
-To cite this project, use the "Cite this repository" button on GitHub (see <a href="CITATION.cff"><code>CITATION.cff</code></a>).
-</p>
-
-## Community
-
-<p align="justify">
-<a href="https://discord.gg/638USuPnpk">Join our Community on Discord</a> to ask questions, share ideas and show the screens you built. Bugs and feature proposals go in the <a href="../../issues">issue tracker</a>, so they are not lost.
-</p>
-
-## Why nativelayout
-
-- **HTML you already know**, plus three additions: `{value}`, `if` / `for` lines, and a `<style>` with simple selectors.
-- **Native output.** Buttons, fields, lists and images are real platform views.
-- **No functions, classes or variables in the file.** State and taps live in your code.
-- **Conditions and repetition**, so it is more than a static canvas.
-- **Efficient updates.** Each `render` is diffed against the previous screen and only the changes are applied. Text typed in a field is kept.
-- **Navigation and animation.** `go` and `goBack` move between screens, the system back button reaches the program, and screens and dialogs fade in by default.
-- **Components.** `<include src="card.nl" name="{p.name}">` reuses a `.nl` file with parameters, in a screen or in each item of a list.
-- **Identity inside lists.** The same `id` repeats in every item; `clicked("p")` gives the tapped item and `value("qty", p)` reads the field of one item. Each item is found by its key, so what the user typed follows the item.
-- **Fixed header and built-in icons.** `<header>` stays at the top while the screen scrolls, and `<img src="icon:arrow-left">` draws a built-in icon in the text color, with no image files.
-- **Clear errors** with the line of the `.nl` file.
-
-## Implementations
-
-<p align="justify">
-The <code>.nl</code> file is the same everywhere. Each language only needs an Expander, an Engine and a native host. Every implementation lives in its own folder, is published as a library, and has its own guide and examples. The Android folder also contains an editor app (<code>android/app</code>) with live preview, used to test screens on-device.
-</p>
-
-| Language | Target | Status | Folder |
-|---|---|---|---|
-| Kotlin | Android (native views) | implemented | [`android/`](android/) |
-| Java | Android (native views) | planned | - |
-| Python | Kivy | in progress | [`python/`](python/) |
-| Python | Tkinter | in progress | [`python/`](python/) |
-| Swift | iOS (UIKit) | planned | - |
-| JavaScript / TypeScript | React Native | planned | - |
-| Dart | Flutter | planned | - |
-| C# | .NET MAUI | planned | - |
-| Java | Swing / JavaFX (desktop) | planned | - |
-| C++ | Qt | planned | - |
-| Rust | desktop | planned | - |
-| Go | desktop | planned | - |
-
-<p align="justify">
-Want to add a language? See <a href="#contributing">Contributing</a>.
 </p>
 
 ## Try it
@@ -119,6 +58,19 @@ Screenshots of the test editor app (<code>android/app</code>), with the code, th
   </tr>
 </table>
 
+## Why nativelayout
+
+- **HTML you already know**, plus three additions: `{value}`, `if` / `for` lines, and a `<style>` with simple selectors.
+- **Native output.** Buttons, fields, lists and images are real platform views.
+- **No functions, classes or variables in the file.** State and taps live in your code.
+- **Conditions and repetition**, so it is more than a static canvas.
+- **Efficient updates.** Each `render` is diffed against the previous screen and only the changes are applied. Text typed in a field is kept.
+- **Navigation and animation.** `go` and `goBack` move between screens, the system back button reaches the program, and screens and dialogs fade in by default.
+- **Components.** `<include src="card.nl" name="{p.name}">` reuses a `.nl` file with parameters, in a screen or in each item of a list.
+- **Identity inside lists.** The same `id` repeats in every item; `clicked("p")` gives the tapped item and `value("qty", p)` reads the field of one item. Each item is found by its key, so what the user typed follows the item.
+- **Fixed header and built-in icons.** `<header>` stays at the top while the screen scrolls, and `<img src="icon:arrow-left">` draws a built-in icon in the text color, with no image files.
+- **Clear errors** with the line of the `.nl` file.
+
 ## Install (Android)
 
 <p align="justify">
@@ -128,11 +80,11 @@ Published through <a href="https://jitpack.io/#getnativelayout/nativelayout">Jit
 ```kotlin
 // settings.gradle.kts
 dependencyResolutionManagement {
-    repositories {
-        google()
-        mavenCentral()
-        maven("https://jitpack.io")
-    }
+  repositories {
+    google()
+    mavenCentral()
+    maven("https://jitpack.io")
+  }
 }
 ```
 
@@ -141,8 +93,8 @@ Then add the dependency:
 ```kotlin
 // app/build.gradle.kts
 dependencies {
-    implementation("com.github.getnativelayout.nativelayout:nativelayout-android:v1.2.0")
-    implementation("com.github.getnativelayout.nativelayout:nativelayout-core:v1.2.0")
+  implementation("com.github.getnativelayout.nativelayout:nativelayout-android:v1.2.0")
+  implementation("com.github.getnativelayout.nativelayout:nativelayout-core:v1.2.0")
 }
 ```
 
@@ -152,6 +104,31 @@ dependencies {
 
 <p align="justify">
 Quick start and examples: <a href="android/README.md"><code>android/README.md</code></a> and <a href="android/examples/"><code>android/examples/</code></a>.
+</p>
+
+## Implementations
+
+<p align="justify">
+The <code>.nl</code> file is the same everywhere. Each language only needs an Expander, an Engine and a native host. Every implementation lives in its own folder, is published as a library, and has its own guide and examples. The Android folder also contains an editor app (<code>android/app</code>) with live preview, used to test screens on-device.
+</p>
+
+| Language | Target | Status | Folder |
+|---|---|---|---|
+| Kotlin | Android (native views) | implemented | [`android/`](android/) |
+| Java | Android (native views) | planned | - |
+| Python | Kivy | in progress | [`python/`](python/) |
+| Python | Tkinter | in progress | [`python/`](python/) |
+| Swift | iOS (UIKit) | planned | - |
+| JavaScript / TypeScript | React Native | planned | - |
+| Dart | Flutter | planned | - |
+| C# | .NET MAUI | planned | - |
+| Java | Swing / JavaFX (desktop) | planned | - |
+| C++ | Qt | planned | - |
+| Rust | desktop | planned | - |
+| Go | desktop | planned | - |
+
+<p align="justify">
+Want to add a language? See <a href="#contributing">Contributing</a>.
 </p>
 
 ## API
@@ -194,9 +171,9 @@ A screen is one <code>.nl</code> file: zero or more linked stylesheets, an optio
 
 ```
 <nativelayout>
-    <link rel="stylesheet" href="theme.css">   (zero or more)
-    <style> ... </style>                       (optional)
-    <body> ... </body>                         (exactly one)
+  <link rel="stylesheet" href="theme.css"> (zero or more)
+  <style> ... </style> (optional)
+  <body> ... </body> (exactly one)
 </nativelayout>
 ```
 
@@ -234,9 +211,9 @@ Values (<code>{name}</code>), control lines (<code>if</code>, <code>elif</code>,
 ## How it works
 
 ```
-panel.nl + data  ->  Expander  ->  HTML with inline styles  ->  Engine  ->  native views
-                     (if, for,                                  (parse,      (host)
-                      {value}, selectors)                        diff, style)
+panel.nl + data -> Expander -> HTML with inline styles -> Engine -> native views
+(if, for, (parse, (host)
+{value}, selectors) diff, style)
 ```
 
 - **Expander:** evaluates control lines and `{values}` with your data and applies the selectors.
@@ -247,6 +224,24 @@ panel.nl + data  ->  Expander  ->  HTML with inline styles  ->  Engine  ->  nati
 
 <p align="center">
   <img src="img/structure.svg" alt="Repository layout: android/ (core, android, app, examples), the specification (SPEC.md, docs/spec/) and the project files" width="100%">
+</p>
+
+## Article
+
+<p align="justify">
+The motivation, the proposal and the first results on long lists are described in the technical article:
+</p>
+
+> Rafael, A. C. (2026). *Describing Native Android Interfaces with HTML and CSS: A Proposal for Simplification*. Zenodo. [https://doi.org/10.5281/zenodo.23470439](https://doi.org/10.5281/zenodo.23470439)
+
+<p align="justify">
+To cite this project, use the "Cite this repository" button on GitHub (see <a href="CITATION.cff"><code>CITATION.cff</code></a>).
+</p>
+
+## Community
+
+<p align="justify">
+<a href="https://discord.gg/638USuPnpk">Join our Community on Discord</a> to ask questions, share ideas and show the screens you built. Bugs and feature proposals go in the <a href="../../issues">issue tracker</a>, so they are not lost.
 </p>
 
 ## Contributing
