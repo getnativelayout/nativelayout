@@ -1,0 +1,38 @@
+name: Aplicar patch
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  aplicar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Aplicar os patches
+        run: |
+          git config user.name "adilson889"
+          git config user.email "adilson889@users.noreply.github.com"
+          shopt -s nullglob
+          ficheiros=(patches/*.patch)
+          if [ ${#ficheiros[@]} -eq 0 ]; then
+            echo "Nao ha ficheiros .patch na pasta patches/"
+            exit 1
+          fi
+          git am "${ficheiros[@]}"
+
+      - name: Remover os patches aplicados e manter a pasta
+        run: |
+          git rm -q patches/*.patch
+          mkdir -p patches
+          touch patches/.gitkeep
+          git add patches/.gitkeep
+          git commit -m "Remove patches ja aplicados"
+
+      - name: Enviar para a main
+        run: git push origin HEAD:main
