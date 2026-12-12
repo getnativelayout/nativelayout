@@ -22,8 +22,10 @@ end
 
 - The value is text. Use something that identifies the item and never changes: an id from the data, never the position. `{ }` is allowed.
 - It must be unique among siblings. A repeated key is an error.
-- Without a written `key`, the engine chooses one by itself (section 5.7): the `key` or the `id` of the item when it has one, and the position otherwise. Position means first with first, second with second.
-- With `key`, an item is matched by its key, wherever it is. Adding or removing an item creates or removes only that item and leaves the others alone. Without `key`, adding an item at the start looks like every item changed.
+- A repeated element always has an **effective key**, taken in this order (section 5.7): the `key` written on it; else the `key` field of the data item; else the `id` field of the data item; else the position. "Item" here means the data item of the `for` (a map), never the `id` attribute of the element: an `id` written on the element does not become its key.
+- With `key`, an item is matched by its key, wherever it is. Adding or removing an item creates or removes only that item and leaves the others alone.
+- "Without a key" below means **without an effective key**: none written, and the data item has neither a `key` nor an `id` field. Then the item is matched by position, first with first, second with second, and adding an item at the start looks like every item changed. Adding at the end changes nothing for the items already there.
+- Example: the items are maps with an `id` field and no `key` is written. A draft typed in the field of the second item stays with that item if a new item is added before it, because the effective key is the `id`. If the maps have no `id` (and no `key`), the draft stays in the second row, and the item that was second is now third.
 - What the user typed in a field inside an item stays with that item, because it is the same item.
 - Changing the order of items that already exist rebuilds that container, so text typed in its fields is lost.
 - An element with an `id` outside a `for` is already identified by it. Inside a `for` the identity comes from `key`, or from the automatic key of section 5.7.

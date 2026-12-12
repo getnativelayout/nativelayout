@@ -70,7 +70,7 @@ The engine gives each repetition a key, in this order:
 3. the field `id` of the item, when the item is a map and has it;
 4. the position (0, 1, 2, ...), with a warning when the repeated block has an `id` or a field, because what the user types would follow the position and not the item.
 
-The author writes `key` only when the data has no `id`. The key is applied on every `render`.
+The author writes `key` only when the data has no `id`. The key is applied on every `render`. Rules 2 and 3 read the data item, not the `id` attribute of the element.
 
 #### The program side
 
