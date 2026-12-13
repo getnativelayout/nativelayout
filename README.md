@@ -68,7 +68,7 @@ Screenshots of the test editor app (<code>android/app</code>), with the code, th
 - **Navigation and animation.** `go` and `goBack` move between screens, the system back button reaches the program, and screens and dialogs fade in by default.
 - **Components.** `<include src="card.nl" name="{p.name}">` reuses a `.nl` file with parameters, in a screen or in each item of a list.
 - **Identity inside lists.** The same `id` repeats in every item; `clicked("p")` gives the tapped item and `value("qty", p)` reads the field of one item. Each item is found by its key, so what the user typed follows the item.
-- **Fixed header and built-in icons.** `<header>` stays at the top while the screen scrolls, and `<img src="icon:arrow-left">` draws a built-in icon in the text color, with no image files.
+- **Fixed header and footer, and built-in icons.** `<header>` stays at the top and `<footer>` at the bottom while the screen scrolls, and `<img src="icon:arrow-left">` draws a built-in icon in the text color, with no image files.
 - **Clear errors** with the line of the `.nl` file.
 
 ## Install (Android)
@@ -93,8 +93,8 @@ Then add the dependency:
 ```kotlin
 // app/build.gradle.kts
 dependencies {
-  implementation("com.github.getnativelayout.nativelayout:nativelayout-android:v1.2.0")
-  implementation("com.github.getnativelayout.nativelayout:nativelayout-core:v1.2.0")
+  implementation("com.github.getnativelayout.nativelayout:nativelayout-android:v1.3.0")
+  implementation("com.github.getnativelayout.nativelayout:nativelayout-core:v1.3.0")
 }
 ```
 
@@ -118,13 +118,14 @@ The <code>.nl</code> file is the same everywhere. Each language only needs an Ex
 | Java | Android (native views) | planned | - |
 | Python | Kivy | in progress | [`python/`](python/) |
 | Python | Tkinter | in progress | [`python/`](python/) |
+| JavaScript | Browser (online editor) | in use | [`pad/`](pad/) |
 | Swift | iOS (UIKit) | planned | - |
 | JavaScript / TypeScript | React Native | planned | - |
 | Dart | Flutter | planned | - |
 | C# | .NET MAUI | planned | - |
 | Java | Swing / JavaFX (desktop) | planned | - |
 | C++ | Qt | planned | - |
-| Rust | desktop | planned | - |
+| Rust | core (parser, expander, engine) | in progress | [`rust/`](rust/) |
 | Go | desktop | planned | - |
 
 <p align="justify">
@@ -188,6 +189,7 @@ A screen is one <code>.nl</code> file: zero or more linked stylesheets, an optio
 | `textarea` | multi-line field |
 | `img` | image (`data:` URI, a built-in icon `icon:<name>`, or a name resolved by the host) |
 | `header` | bar fixed at the top of the screen, outside the scroll; direct child of the root, one per screen |
+| `footer` | region fixed outside the scroll, at the bottom by default; direct child of the root, one per screen |
 | `ul`, `li` | list with bullets |
 | `include` | another `.nl` file in this place, with parameters (alone on its line, no closing tag) |
 | `fieldset`, `legend` | bordered group with a title; `disabled` blocks everything inside |
@@ -198,7 +200,8 @@ A screen is one <code>.nl</code> file: zero or more linked stylesheets, an optio
 - Selectors: `:root`, `body`, tag, `.class`, `#id`, comma lists, and the states `:pressed`, `:disabled` and `:focus`. Variables with `var(--name)`. `@media (prefers-color-scheme: dark)` for the dark theme.
 - Layout: `display`, `flex-direction`, `flex`, `flex-wrap`, `justify-content` (including `space-between`, `space-around`, `space-evenly`), `align-items`, `align-self`, `gap`, `width`, `height`, `min-width`, `max-width`, `min-height`, `max-height`, `overflow`, `opacity`.
 - Box: `padding` and `margin` (and each side), `border` (and `border-width`, `border-color`, `border-style`), `border-radius` (one to four values, or one corner with `border-top-left-radius` and the others), `box-shadow`.
-- Background: `color`, `background` with a color or a `linear-gradient`.
+- Background: `color`, `background` with a color or a `linear-gradient`, `background-image`, `background-size`, `background-position`. On `img`, `object-fit`.
+- Position: `position: absolute` with `top`, `right`, `bottom`, `left` and `z-index`, to place an element over the others.
 - Text: `font-size`, `font-weight`, `font-style`, `font-family`, `text-align`, `text-decoration`, `text-transform`, `line-height`, `letter-spacing`.
 - Animation: `animation` on `body` and `dialog` (`fade`, `slide-up`, `slide-left`, `none`, and a time). Screens and dialogs fade in by default.
 - Units: `rem`, `px` (dp) and `0`. Percentages in `width`, `height`, `opacity` and `line-height`.
