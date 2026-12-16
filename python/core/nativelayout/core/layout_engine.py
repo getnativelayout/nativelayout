@@ -10,7 +10,7 @@ from . import icons as IconSet
 from .css import CssDeclaration, _to_float
 from .html_parser import HtmlElement, HtmlNode, HtmlParser, HtmlText, MarkupError
 from .tree import (
-    Align, AnimKind, Animation, Colors, Corners, Direction, Dock, FieldType, FontFamily,
+    Align, AnimKind, Animation, Colors, Corners, Dim, Direction, Dock, FieldType, FontFamily,
     Gradient, ImageFit, ImagePos, Justify, Length, LineHeightFixed, LineHeightMultiple, Native, NativeBox,
     NativeButton, NativeCheckbox, NativeField, NativeImage, NativeItem, NativeList,
     NativeStyle, NativeText, Position, Sides, Span, StateStyle, StateStyles, TextAlign,
@@ -37,12 +37,26 @@ class LayoutEngine:
         return _LayoutBuilder(html, start_line, variables or {}).build()
 
 
-_SUPPORTED_TAGS = frozenset({
-    "div", "span", "p", "h1", "h2", "h3", "button", "input", "textarea", "img", "ul", "li",
-    "fieldset", "legend", "dialog", "header", "footer",
+# Text written inside a text: same as <span>, with a default look (bold, italic, ...).
+_INLINE_TAGS = frozenset({
+    "span", "strong", "b", "em", "i", "s", "del", "strike", "ins", "u", "small", "sub", "sup", "mark",
+    "abbr", "dfn", "cite", "var", "code", "kbd", "samp", "q", "time", "data", "output",
 })
-_TAGS_SUGGESTION = ("supported tags: div, span, p, h1, h2, h3, button, input, textarea, img, "
-                    "ul, li, fieldset, legend, dialog, header, footer")
+# Containers with a meaning: same as <div>.
+_SECTION_TAGS = frozenset({
+    "main", "section", "article", "aside", "nav", "hgroup", "figure", "search", "address", "blockquote", "dl",
+})
+# Text blocks: same as <p>, with a default look.
+_TEXT_BLOCK_TAGS = frozenset({"h4", "h5", "h6", "figcaption", "dt", "dd"})
+_SUPPORTED_TAGS = frozenset({
+    "div", "p", "h1", "h2", "h3", "button", "input", "textarea", "img", "ul", "ol", "li",
+    "fieldset", "legend", "dialog", "header", "footer", "hr",
+}) | _INLINE_TAGS | _SECTION_TAGS | _TEXT_BLOCK_TAGS
+_TAGS_SUGGESTION = ("supported tags: div, span, p, h1 to h6, button, input, textarea, img, "
+                    "ul, ol, li, hr, fieldset, legend, dialog, header, footer, the section tags "
+                    "(main, section, article, aside, nav, hgroup, figure, search, address, blockquote, dl) "
+                    "and the text tags (strong, b, em, i, s, del, ins, u, small, sub, sup, mark, abbr, dfn, "
+                    "cite, var, code, kbd, samp, q, time, data, output, figcaption, dt, dd)")
 _FIELDSET_BORDER = 0xFFBDBDBD
 _DIALOG_BACKDROP = 0x80000000
 _BORDER_STYLES = frozenset({"solid", "dashed", "dotted", "double", "groove", "ridge", "inset", "outset"})
@@ -216,8 +230,40 @@ class _LayoutBuilder:
             return replace(b, font_size=Length.rem(1.5), bold=True, margin=_vertical(1.2))
         if t == "h3":
             return replace(b, font_size=Length.rem(1.17), bold=True, margin=_vertical(1.1))
+        if t == "h4":
+            return replace(b, font_size=Length.rem(1.0), bold=True, margin=_vertical(1.1))
+        if t == "h5":
+            return replace(b, font_size=Length.rem(0.83), bold=True, margin=_vertical(1.1))
+        if t == "h6":
+            return replace(b, font_size=Length.rem(0.67), bold=True, margin=_vertical(1.1))
         if t == "p":
             return replace(b, margin=_vertical(1.0))
+        if t in ("strong", "b", "mark"):
+            return replace(b, bold=True)
+        if t in ("em", "i", "dfn", "cite", "var"):
+            return replace(b, italic=True)
+        if t in ("s", "del", "strike"):
+            return replace(b, strike=True)
+        if t in ("ins", "u"):
+            return replace(b, underline=True)
+        if t == "small":
+            return replace(b, font_size=Length.rem(0.8))
+        if t in ("sub", "sup"):
+            return replace(b, font_size=Length.rem(0.75))
+        if t == "figcaption":
+            return replace(b, font_size=Length.rem(0.875), margin=_vertical(0.5))
+        if t == "address":
+            return replace(b, italic=True)
+        if t == "blockquote":
+            return replace(b, margin=Sides(Length.rem(1.0), Length.rem(0.0), Length.rem(1.0), Length.rem(1.0)),
+                           padding=Sides(left=Length.rem(0.75)))
+        if t == "dt":
+            return replace(b, bold=True)
+        if t == "dd":
+            return replace(b, margin=Sides(left=Length.rem(1.5), bottom=Length.rem(0.5)))
+        if t == "hr":
+            return replace(b, height=Dim(Length.px(1.0)), background_color=Colors.BORDER_GRAY,
+                           margin=_vertical(0.5))
         if t == "fieldset":
             return replace(b, padding=_all_sides(0.75), margin=_vertical(0.5),
                            border_width=Length.px(1.0), border_color=_FIELDSET_BORDER,
@@ -230,7 +276,7 @@ class _LayoutBuilder:
         if t == "footer":
             return replace(b, direction=Direction.ROW, justify=Justify.CENTER,
                            align_items=Align.CENTER)
-        if t == "ul":
+        if t in ("ul", "ol"):
             return replace(b, margin=_vertical(1.0), padding=Sides(left=Length.rem(1.5)))
         if t == "button":
             return replace(b, padding=Sides(Length.rem(0.5), Length.rem(1.0), Length.rem(0.5), Length.rem(1.0)),
@@ -762,7 +808,7 @@ class _LayoutBuilder:
 
     # -- text -----------------------------------------------------------
     def _is_inline(self, el: HtmlElement) -> bool:
-        return (el.tag == "span" and el.id is None and "class" not in el.attributes
+        return (el.tag in _INLINE_TAGS and el.id is None and "class" not in el.attributes
                 and not any(isinstance(c, HtmlElement) and not self._is_inline(c) for c in el.children))
 
     @staticmethod
@@ -903,10 +949,10 @@ class _LayoutBuilder:
                                 "icons: " + ", ".join(IconSet.names()))
             node = NativeImage(id=id_, classes=classes, style=style, line=line,
                                source=src, description=el.attributes.get("alt", ""))
-        elif tag == "ul":
+        elif tag in ("ul", "ol"):
             node = self._convert_list(el, style, id_, classes)
         elif tag == "li":
-            raise self._err("<li> can only be inside <ul>", line, "<li")
+            raise self._err("<li> can only be inside <ul> or <ol>", line, "<li")
         else:
             node = self._convert_container(el, tag, style, id_, classes, my_depth, my_parent)
 
@@ -984,17 +1030,28 @@ class _LayoutBuilder:
 
     def _convert_list(self, el, style, id_, classes) -> NativeList:
         items: list[NativeItem] = []
+        numbered = el.tag == "ol"
+        number = 1
+        if numbered:
+            start = (el.attributes.get("start") or "").strip()
+            if start:
+                try:
+                    number = int(start)
+                except ValueError:
+                    raise self._err("<ol> 'start' must be a whole number", el.line, "start") from None
         for f in el.children:
             if isinstance(f, HtmlText):
                 if not _blank(f.text):
-                    raise self._err("<ul> can only contain <li>", f.line)
+                    raise self._err(f"<{el.tag}> can only contain <li>", f.line)
             elif isinstance(f, HtmlElement):
                 if f.tag != "li":
-                    raise self._err(f"<ul> can only contain <li>, found <{f.tag}>", f.line, f"<{f.tag}")
+                    raise self._err(f"<{el.tag}> can only contain <li>, found <{f.tag}>", f.line, f"<{f.tag}")
                 li_style = self._fix_position(f, self._compute_style(f, style), 2)
                 li_id = self._register_id(f)
+                marker = f"{number}." if numbered else "\u2022"
+                number += 1
                 item = NativeItem(id=li_id, classes=f.classes, style=li_style, line=f.line,
-                                  marker="\u2022",
+                                  marker=marker,
                                   children=self._convert_children(f.children, li_style, "li"))
                 item.key_hint = _key_of(f)
                 item.scope = _scope_of(f)
