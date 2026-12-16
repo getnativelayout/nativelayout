@@ -27,12 +27,26 @@ object LayoutEngine {
     ): LayoutResult = LayoutBuilder(html, startLine, variables).build()
 }
 
-private val SUPPORTED_TAGS = setOf(
-    "div", "span", "p", "h1", "h2", "h3", "button", "input", "textarea", "img", "ul", "li",
-    "fieldset", "legend", "dialog", "header", "footer", "progress"
+/** Text written inside a text: same as `<span>`, with a default look (bold, italic, ...). */
+private val INLINE_TAGS = setOf(
+    "span", "strong", "b", "em", "i", "s", "del", "strike", "ins", "u", "small", "sub", "sup", "mark",
+    "abbr", "dfn", "cite", "var", "code", "kbd", "samp", "q", "time", "data", "output"
 )
+/** Containers with a meaning: same as `<div>`. */
+private val SECTION_TAGS = setOf(
+    "main", "section", "article", "aside", "nav", "hgroup", "figure", "search", "address", "blockquote", "dl"
+)
+/** Text blocks: same as `<p>`, with a default look. */
+private val TEXT_BLOCK_TAGS = setOf("h4", "h5", "h6", "figcaption", "dt", "dd")
+private val SUPPORTED_TAGS = setOf(
+    "div", "p", "h1", "h2", "h3", "button", "input", "textarea", "img", "ul", "ol", "li",
+    "fieldset", "legend", "dialog", "header", "footer", "progress", "hr"
+) + INLINE_TAGS + SECTION_TAGS + TEXT_BLOCK_TAGS
 private const val TAGS_SUGGESTION =
-    "supported tags: div, span, p, h1, h2, h3, button, input, textarea, img, ul, li, fieldset, legend, dialog, header, footer, progress"
+    "supported tags: div, span, p, h1 to h6, button, input, textarea, img, ul, ol, li, hr, fieldset, legend, " +
+        "dialog, header, footer, progress, the section tags (main, section, article, aside, nav, hgroup, figure, " +
+        "search, address, blockquote, dl) and the text tags (strong, b, em, i, s, del, ins, u, small, sub, sup, " +
+        "mark, abbr, dfn, cite, var, code, kbd, samp, q, time, data, output, figcaption, dt, dd)"
 private val FIELDSET_BORDER: Int = 0xFFBDBDBD.toInt()
 private val PROGRESS_TRACK: Int = 0xFFE0E0E0.toInt()
 private val PROGRESS_BAR: Int = 0xFF2F81F7.toInt()
@@ -149,7 +163,27 @@ private class LayoutBuilder(
         "h1" -> b.copy(fontSize = Length.rem(2f), bold = true, margin = vertical(1.3f))
         "h2" -> b.copy(fontSize = Length.rem(1.5f), bold = true, margin = vertical(1.2f))
         "h3" -> b.copy(fontSize = Length.rem(1.17f), bold = true, margin = vertical(1.1f))
+        "h4" -> b.copy(fontSize = Length.rem(1f), bold = true, margin = vertical(1.1f))
+        "h5" -> b.copy(fontSize = Length.rem(0.83f), bold = true, margin = vertical(1.1f))
+        "h6" -> b.copy(fontSize = Length.rem(0.67f), bold = true, margin = vertical(1.1f))
         "p" -> b.copy(margin = vertical(1f))
+        "strong", "b", "mark" -> b.copy(bold = true)
+        "em", "i", "dfn", "cite", "var" -> b.copy(italic = true)
+        "s", "del", "strike" -> b.copy(strike = true)
+        "ins", "u" -> b.copy(underline = true)
+        "small" -> b.copy(fontSize = Length.rem(0.8f))
+        "sub", "sup" -> b.copy(fontSize = Length.rem(0.75f))
+        "figcaption" -> b.copy(fontSize = Length.rem(0.875f), margin = vertical(0.5f))
+        "address" -> b.copy(italic = true)
+        "blockquote" -> b.copy(
+            margin = Sides(top = Length.rem(1f), bottom = Length.rem(1f), left = Length.rem(1f)),
+            padding = Sides(left = Length.rem(0.75f))
+        )
+        "dt" -> b.copy(bold = true)
+        "dd" -> b.copy(margin = Sides(left = Length.rem(1.5f), bottom = Length.rem(0.5f)))
+        "hr" -> b.copy(
+            height = Size.Dim(Length.px(1f)), backgroundColor = Colors.BORDER_GRAY, margin = vertical(0.5f)
+        )
         "fieldset" -> b.copy(
             padding = Sides(Length.rem(0.75f), Length.rem(0.75f), Length.rem(0.75f), Length.rem(0.75f)),
             margin = vertical(0.5f),
@@ -166,7 +200,7 @@ private class LayoutBuilder(
                 height = Size.Dim(Length.rem(0.5f)), borderRadius = Length.px(999f),
                 backgroundColor = PROGRESS_TRACK, textColor = PROGRESS_BAR
             )
-        "ul" -> b.copy(margin = vertical(1f), padding = Sides(left = Length.rem(1.5f)))
+        "ul", "ol" -> b.copy(margin = vertical(1f), padding = Sides(left = Length.rem(1.5f)))
         "button" -> b.copy(
             padding = Sides(Length.rem(0.5f), Length.rem(1f), Length.rem(0.5f), Length.rem(1f)),
             backgroundColor = Colors.BUTTON_GRAY, borderRadius = Length.px(4f),
@@ -664,7 +698,7 @@ private class LayoutBuilder(
     }
 
     private fun isInline(el: HtmlElement): Boolean =
-        el.tag == "span" && el.id == null && "class" !in el.attributes &&
+        el.tag in INLINE_TAGS && el.id == null && "class" !in el.attributes &&
             el.children.none { it is HtmlElement && !isInline(it) }
 
     private fun span(text: String, e: NativeStyle) =
@@ -846,8 +880,8 @@ private class LayoutBuilder(
                     ?: throw err("<progress> 'value' must be a number", el.line, "value", "leave 'value' out for an indeterminate loading")
                 NativeProgress(id, classes, style, el.line, value, max, "circular" in el.attributes)
             }
-            "ul" -> convertList(el, style, id, classes)
-            "li" -> throw err("<li> can only be inside <ul>", el.line, "<li")
+            "ul", "ol" -> convertList(el, style, id, classes)
+            "li" -> throw err("<li> can only be inside <ul> or <ol>", el.line, "<li")
             else -> {
                 if (tag == "legend" && myParent != "fieldset") {
                     throw err("<legend> can only be inside <fieldset>", el.line, "<legend")
@@ -954,17 +988,27 @@ private class LayoutBuilder(
 
     private fun convertList(el: HtmlElement, style: NativeStyle, id: String?, classes: List<String>): NativeList {
         val items = mutableListOf<NativeItem>()
+        val numbered = el.tag == "ol"
+        var number = 1
+        if (numbered) {
+            val start = el.attributes["start"]?.trim()?.takeIf { it.isNotEmpty() }
+            if (start != null) {
+                number = start.toIntOrNull() ?: throw err("<ol> 'start' must be a whole number", el.line, "start")
+            }
+        }
         for (f in el.children) {
             when (f) {
-                is HtmlText -> if (f.text.isNotBlank()) throw err("<ul> can only contain <li>", f.line)
+                is HtmlText -> if (f.text.isNotBlank()) throw err("<${el.tag}> can only contain <li>", f.line)
                 is HtmlElement -> {
                     if (f.tag != "li") {
-                        throw err("<ul> can only contain <li>, found <${f.tag}>", f.line, "<${f.tag}")
+                        throw err("<${el.tag}> can only contain <li>, found <${f.tag}>", f.line, "<${f.tag}")
                     }
                     val liStyle = fixPosition(f, computeStyle(f, style), 2)
                     val liId = registerId(f)
+                    val marker = if (numbered) "$number." else "\u2022"
+                    number++
                     val item = NativeItem(
-                        liId, f.classes, liStyle, f.line, "\u2022", convertChildren(f.children, liStyle, "li")
+                        liId, f.classes, liStyle, f.line, marker, convertChildren(f.children, liStyle, "li")
                     )
                     item.keyHint = keyOf(f)
                     item.scope = f.attributes["scope"]?.trim()?.takeIf { it.isNotEmpty() }
