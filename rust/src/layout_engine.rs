@@ -29,12 +29,30 @@ pub fn build(html: &str, start_line: usize, variables: &HashMap<String, String>)
     LayoutBuilder::new(html, start_line, variables).build()
 }
 
-const SUPPORTED_TAGS: [&str; 18] = [
-    "div", "span", "p", "h1", "h2", "h3", "button", "input", "textarea", "img", "ul", "li", "fieldset",
-    "legend", "dialog", "header", "footer", "progress",
+/// Text written inside a text: same as `<span>`, with a default look (bold, italic, ...).
+const INLINE_TAGS: &[&str] = &[
+    "span", "strong", "b", "em", "i", "s", "del", "strike", "ins", "u", "small", "sub", "sup", "mark", "abbr",
+    "dfn", "cite", "var", "code", "kbd", "samp", "q", "time", "data", "output",
 ];
-const TAGS_SUGGESTION: &str =
-    "supported tags: div, span, p, h1, h2, h3, button, input, textarea, img, ul, li, fieldset, legend, dialog, header, footer, progress";
+/// Containers with a meaning: same as `<div>`.
+const SECTION_TAGS: &[&str] = &[
+    "main", "section", "article", "aside", "nav", "hgroup", "figure", "search", "address", "blockquote", "dl",
+];
+/// Text blocks: same as `<p>`, with a default look.
+const TEXT_BLOCK_TAGS: &[&str] = &["h4", "h5", "h6", "figcaption", "dt", "dd"];
+const BASE_TAGS: &[&str] = &[
+    "div", "p", "h1", "h2", "h3", "button", "input", "textarea", "img", "ul", "ol", "li", "fieldset", "legend",
+    "dialog", "header", "footer", "progress", "hr",
+];
+
+fn is_supported_tag(tag: &str) -> bool {
+    BASE_TAGS.contains(&tag) || INLINE_TAGS.contains(&tag) || SECTION_TAGS.contains(&tag) || TEXT_BLOCK_TAGS.contains(&tag)
+}
+
+const TAGS_SUGGESTION: &str = "supported tags: div, span, p, h1 to h6, button, input, textarea, img, ul, ol, li, hr, \
+fieldset, legend, dialog, header, footer, progress, the section tags (main, section, article, aside, nav, hgroup, \
+figure, search, address, blockquote, dl) and the text tags (strong, b, em, i, s, del, ins, u, small, sub, sup, mark, \
+abbr, dfn, cite, var, code, kbd, samp, q, time, data, output, figcaption, dt, dd)";
 const FIELDSET_BORDER: u32 = 0xFFBD_BDBD;
 const DIALOG_BACKDROP: u32 = 0x8000_0000;
 const PROGRESS_TRACK: u32 = 0xFFE0_E0E0;
@@ -160,8 +178,68 @@ fn tag_defaults(el: &HtmlElement, b: NativeStyle) -> NativeStyle {
             s.bold = true;
             s.margin = vertical(1.1);
         }
+        "h4" => {
+            s.font_size = Length::rem(1.0);
+            s.bold = true;
+            s.margin = vertical(1.1);
+        }
+        "h5" => {
+            s.font_size = Length::rem(0.83);
+            s.bold = true;
+            s.margin = vertical(1.1);
+        }
+        "h6" => {
+            s.font_size = Length::rem(0.67);
+            s.bold = true;
+            s.margin = vertical(1.1);
+        }
         "p" => {
             s.margin = vertical(1.0);
+        }
+        "strong" | "b" | "mark" => {
+            s.bold = true;
+        }
+        "em" | "i" | "dfn" | "cite" | "var" => {
+            s.italic = true;
+        }
+        "s" | "del" | "strike" => {
+            s.strike = true;
+        }
+        "ins" | "u" => {
+            s.underline = true;
+        }
+        "small" => {
+            s.font_size = Length::rem(0.8);
+        }
+        "sub" | "sup" => {
+            s.font_size = Length::rem(0.75);
+        }
+        "figcaption" => {
+            s.font_size = Length::rem(0.875);
+            s.margin = vertical(0.5);
+        }
+        "address" => {
+            s.italic = true;
+        }
+        "blockquote" => {
+            s.margin = Sides {
+                top: Length::rem(1.0),
+                bottom: Length::rem(1.0),
+                left: Length::rem(1.0),
+                ..Sides::default()
+            };
+            s.padding = Sides { left: Length::rem(0.75), ..Sides::default() };
+        }
+        "dt" => {
+            s.bold = true;
+        }
+        "dd" => {
+            s.margin = Sides { left: Length::rem(1.5), bottom: Length::rem(0.5), ..Sides::default() };
+        }
+        "hr" => {
+            s.height = Size::Dim(Length::px(1.0));
+            s.background_color = colors::BORDER_GRAY;
+            s.margin = vertical(0.5);
         }
         "fieldset" => {
             s.padding = all_sides(Length::rem(0.75));
@@ -195,7 +273,7 @@ fn tag_defaults(el: &HtmlElement, b: NativeStyle) -> NativeStyle {
             s.background_color = PROGRESS_TRACK;
             s.text_color = PROGRESS_BAR;
         }
-        "ul" => {
+        "ul" | "ol" => {
             s.margin = vertical(1.0);
             s.padding = Sides { left: Length::rem(1.5), ..Sides::default() };
         }
@@ -544,7 +622,7 @@ fn scope_of(el: &HtmlElement) -> Option<String> {
 }
 
 fn is_inline(el: &HtmlElement) -> bool {
-    el.tag == "span"
+    INLINE_TAGS.contains(&el.tag.as_str())
         && el.id().is_none()
         && !el.has_attr("class")
         && !el.children.iter().any(|c| match c {
@@ -1636,7 +1714,7 @@ impl LayoutBuilder {
 
     fn convert_element(&mut self, el: &HtmlElement, parent_style: &NativeStyle) -> Res<Native> {
         let tag = el.tag.as_str();
-        if !SUPPORTED_TAGS.contains(&tag) {
+        if !is_supported_tag(&tag) {
             let word = format!("<{}", tag);
             return Err(self.err(
                 &format!("tag '{}' is not supported", tag),
@@ -1755,8 +1833,8 @@ impl LayoutBuilder {
                     NativeKind::Progress { value, max, circular: el.has_attr("circular") },
                 )
             }
-            "ul" => self.convert_list(el, &style, id, classes)?,
-            "li" => return Err(self.err("<li> can only be inside <ul>", el.line, Some("<li"), None)),
+            "ul" | "ol" => self.convert_list(el, &style, id, classes)?,
+            "li" => return Err(self.err("<li> can only be inside <ul> or <ol>", el.line, Some("<li"), None)),
             _ => {
                 if tag == "legend" && my_parent.as_deref() != Some("fieldset") {
                     return Err(self.err("<legend> can only be inside <fieldset>", el.line, Some("<legend"), None));
@@ -1974,18 +2052,27 @@ impl LayoutBuilder {
         classes: Vec<String>,
     ) -> Res<Native> {
         let mut items: Vec<Native> = Vec::new();
+        let numbered = el.tag == "ol";
+        let mut number: i64 = 1;
+        if numbered {
+            if let Some(start) = el.attr("start").map(|v| v.trim().to_string()).filter(|v| !v.is_empty()) {
+                number = start.parse::<i64>().map_err(|_| {
+                    self.err("<ol> 'start' must be a whole number", el.line, Some("start"), None)
+                })?;
+            }
+        }
         for f in &el.children {
             match f {
                 HtmlNode::Text(t) => {
                     if !t.text.trim().is_empty() {
-                        return Err(self.err("<ul> can only contain <li>", t.line, None, None));
+                        return Err(self.err(&format!("<{}> can only contain <li>", el.tag), t.line, None, None));
                     }
                 }
                 HtmlNode::Element(li) => {
                     if li.tag != "li" {
                         let word = format!("<{}", li.tag);
                         return Err(self.err(
-                            &format!("<ul> can only contain <li>, found <{}>", li.tag),
+                            &format!("<{}> can only contain <li>, found <{}>", el.tag, li.tag),
                             li.line,
                             Some(word.as_str()),
                             None,
@@ -1995,12 +2082,14 @@ impl LayoutBuilder {
                     let li_style = self.fix_position(li, computed, 2);
                     let li_id = self.register_id(li)?;
                     let children = self.convert_children(&li.children, &li_style, "li")?;
+                    let marker = if numbered { format!("{}.", number) } else { "\u{2022}".to_string() };
+                    number += 1;
                     let mut item = Native::new(
                         li_id,
                         li.classes(),
                         li_style,
                         li.line,
-                        NativeKind::Item { marker: "\u{2022}".to_string(), children },
+                        NativeKind::Item { marker, children },
                     );
                     item.key_hint = key_of(li);
                     item.scope = scope_of(li);
